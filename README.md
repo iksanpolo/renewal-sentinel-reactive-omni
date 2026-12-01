@@ -12,7 +12,7 @@ Local tests use a simulated Omni system and callback proxy. They cover exact sub
 
 ## Live testnet evidence (1 December 2026)
 
-[Watch the 83-second demo](https://github.com/iksanpolo/renewal-sentinel-reactive-omni/blob/main/renewal-sentinel-demo.mp4). It is an edited Remotion recap with explorer screenshots and verified transaction links, not a continuous live recording. Quote input is manual.
+[Watch the 88-second demo](https://github.com/iksanpolo/renewal-sentinel-reactive-omni/blob/main/renewal-sentinel-demo.mp4). It is an edited Remotion recap with explorer screenshots and verified transaction links, not a continuous live recording. Quote input is manual.
 
 | Component | Network | Address |
 | --- | --- | --- |
