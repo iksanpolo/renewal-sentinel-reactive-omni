@@ -31,6 +31,7 @@ contract RenewalInbox {
 
     event RenewalQuoted(uint256 indexed id, uint96 priceCents, uint96 capCents);
     event RenewalFlagged(uint256 indexed id, uint96 priceCents, uint96 capCents);
+    event Withdrawn(address indexed to, uint256 amount);
     error Unauthorized();
     error InvalidConfig();
     error InvalidQuote();
@@ -81,6 +82,14 @@ contract RenewalInbox {
         (bool paid,) = payable(proxy).call{value: amount}("");
         if (!paid) revert PaymentFailed();
     }
+
+    function withdraw(uint256 amount) external {
+        if (msg.sender != owner) revert Unauthorized();
+        if (amount == 0) return;
+        (bool paid,) = payable(owner).call{value: amount}("");
+        if (!paid) revert PaymentFailed();
+        emit Withdrawn(owner, amount);
+    }
 }
 
 contract RenewalSentinel {
@@ -104,10 +113,12 @@ contract RenewalSentinel {
     // Sepolia proxy reserves _extraGas 150k + _maxChargeGas 50k before calling flag().
     uint64 private constant CALLBACK_GAS = 400_000;
 
+    address public immutable owner = msg.sender;
     address public immutable system;
     address public immutable inbox;
     uint256 public immutable originChain;
     mapping(uint256 => bool) public requested;
+    event Withdrawn(address indexed to, uint256 amount);
     error Unauthorized();
     error InvalidConfig();
     error PaymentFailed();
@@ -143,5 +154,13 @@ contract RenewalSentinel {
         if (amount == 0) return;
         (bool paid,) = payable(system).call{value: amount}("");
         if (!paid) revert PaymentFailed();
+    }
+
+    function withdraw(uint256 amount) external {
+        if (msg.sender != owner) revert Unauthorized();
+        if (amount == 0) return;
+        (bool paid,) = payable(owner).call{value: amount}("");
+        if (!paid) revert PaymentFailed();
+        emit Withdrawn(owner, amount);
     }
 }

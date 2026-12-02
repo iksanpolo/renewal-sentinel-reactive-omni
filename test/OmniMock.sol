@@ -27,7 +27,17 @@ contract OmniMock is IOmniSystem {
         sentinel.react(record);
     }
 
+    receive() external payable {}
+
     function deliver(RenewalInbox inbox, address sentinel, uint256 id) external {
         inbox.flag(sentinel, id);
+    }
+
+    function chargeInbox(RenewalInbox inbox, uint256 amount) external {
+        inbox.pay(amount);
+    }
+
+    function chargeSentinel(RenewalSentinel sentinel, uint256 amount) external {
+        sentinel.pay(amount);
     }
 }

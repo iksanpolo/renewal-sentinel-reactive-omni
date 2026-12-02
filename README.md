@@ -8,7 +8,7 @@ Personal automation for Reactive Omni's [Set It and Forget It track](https://blo
 2. On Reactive Lasna, Sentinel subscribes to that inbox and event. It asks Omni to deliver a callback for over-cap quotes, once per quote.
 3. On Sepolia, the inbox verifies both the official callback proxy and the original Sentinel address. It checks the quote and cap again before emitting `RenewalFlagged`. Changing the cap affects later quotes.
 
-Local tests use a simulated Omni system and callback proxy. They cover exact subscription matching, access control, quote-time caps, equal and lower quotes, and an over-cap flag with repeat delivery. A live testnet loop is documented below.
+Local tests use a simulated Omni system and callback proxy. They cover exact subscription matching, access control, quote-time caps, equal and lower quotes, an over-cap flag with repeat delivery, authorized `pay()` fee transfers, and owner-only `withdraw()`. A live testnet loop is documented below.
 
 ## Live testnet evidence (1 December 2026)
 
@@ -35,7 +35,7 @@ Requires Node.js 22+. `TESTNET_KEY_FILE` points to a dedicated testnet key file 
 
 After funding the project wallet on Sepolia and Lasna, deploy and link the pair:
 
-The deploy commands reserve 0.005 Sepolia ETH in the inbox and 0.5 lREACT in the Sentinel by default for service fees. If either service reports debt, top up through its official `depositTo(address)` method (Sepolia CallbackProxy for the inbox, Lasna System for the Sentinel); a direct transfer does not clear debt. The prototype has no withdrawal method, so fund only the amount needed for the demo.
+The deploy commands reserve 0.005 Sepolia ETH in the inbox and 0.5 lREACT in the Sentinel by default for service fees. If either service reports debt, top up through its official `depositTo(address)` method (Sepolia CallbackProxy for the inbox, Lasna System for the Sentinel); a direct transfer does not clear debt. Both contracts include an owner-only `withdraw(uint256)` method to reclaim unused service balance (added after the 1 December 2026 testnet deployment above, which predates `withdraw`).
 
 ```sh
 node testnet.mjs deploy-inbox 1200

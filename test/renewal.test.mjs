@@ -108,3 +108,54 @@ test('runs one callback for an over-cap quote and ignores repeat delivery', asyn
   assert.equal(await inbox.alertCount(), 1n);
   assert.equal((await inbox.quotes(3)).flagged, true);
 });
+
+test('restricts pay() to proxy/system and transfers service fees safely', async () => {
+  await send(owner.sendTransaction({ to: inbox.target, value: 1_000_000n }));
+  await send(owner.sendTransaction({ to: sentinel.target, value: 2_000_000n }));
+
+  await assert.rejects(inbox.pay.staticCall(100n));
+  await assert.rejects(inbox.connect(stranger).pay.staticCall(100n));
+  await assert.rejects(sentinel.pay.staticCall(100n));
+  await assert.rejects(sentinel.connect(stranger).pay.staticCall(100n));
+
+  const omniBefore = await provider.getBalance(omni.target);
+  await send(omni.chargeInbox(inbox.target, 0n));
+  await send(omni.chargeSentinel(sentinel.target, 0n));
+  assert.equal(await provider.getBalance(omni.target), omniBefore);
+
+  await send(omni.chargeInbox(inbox.target, 300_000n));
+  await send(omni.chargeSentinel(sentinel.target, 500_000n));
+  assert.equal(await provider.getBalance(omni.target), omniBefore + 800_000n);
+  assert.equal(await provider.getBalance(inbox.target), 700_000n);
+  assert.equal(await provider.getBalance(sentinel.target), 1_500_000n);
+
+  await assert.rejects(omni.chargeInbox.staticCall(inbox.target, 700_001n));
+  await assert.rejects(omni.chargeSentinel.staticCall(sentinel.target, 1_500_001n));
+});
+
+test('allows only owner to withdraw remaining balance', async () => {
+  await assert.rejects(inbox.connect(stranger).withdraw.staticCall(100n));
+  await assert.rejects(sentinel.connect(stranger).withdraw.staticCall(100n));
+
+  await send(inbox.withdraw(0n));
+  await send(sentinel.withdraw(0n));
+  assert.equal(await provider.getBalance(inbox.target), 700_000n);
+  assert.equal(await provider.getBalance(sentinel.target), 1_500_000n);
+
+  const inboxReceipt = await send(inbox.withdraw(700_000n));
+  const inboxEvent = inboxReceipt.logs.map((entry) => inbox.interface.parseLog(entry)).find((e) => e?.name === 'Withdrawn');
+  assert.ok(inboxEvent);
+  assert.equal(inboxEvent.args.to, await owner.getAddress());
+  assert.equal(inboxEvent.args.amount, 700_000n);
+  assert.equal(await provider.getBalance(inbox.target), 0n);
+
+  const sentinelReceipt = await send(sentinel.withdraw(1_500_000n));
+  const sentinelEvent = sentinelReceipt.logs.map((entry) => sentinel.interface.parseLog(entry)).find((e) => e?.name === 'Withdrawn');
+  assert.ok(sentinelEvent);
+  assert.equal(sentinelEvent.args.to, await owner.getAddress());
+  assert.equal(sentinelEvent.args.amount, 1_500_000n);
+  assert.equal(await provider.getBalance(sentinel.target), 0n);
+
+  await assert.rejects(inbox.withdraw.staticCall(1n));
+  await assert.rejects(sentinel.withdraw.staticCall(1n));
+});
