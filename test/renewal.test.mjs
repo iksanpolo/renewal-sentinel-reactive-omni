@@ -34,7 +34,7 @@ function log(id, price, extra = {}) {
 
 before(async () => {
   engine = ganache.provider({ logging: { quiet: true } });
-  provider = new BrowserProvider(engine);
+  provider = new BrowserProvider(engine, undefined, { cacheTimeout: -1 });
   owner = await provider.getSigner(0);
   stranger = await provider.getSigner(1);
   omni = await deploy('OmniMock');
