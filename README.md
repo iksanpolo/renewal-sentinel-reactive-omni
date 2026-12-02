@@ -8,9 +8,20 @@ Personal automation for Reactive Omni's [Set It and Forget It track](https://blo
 2. On Reactive Lasna, Sentinel subscribes to that inbox and event. It asks Omni to deliver a callback for over-cap quotes, once per quote.
 3. On Sepolia, the inbox verifies both the official callback proxy and the original Sentinel address. It checks the quote and cap again before emitting `RenewalFlagged`. Changing the cap affects later quotes.
 
-Local tests use a simulated Omni system and callback proxy. They cover exact subscription matching, access control, quote-time caps, equal and lower quotes, an over-cap flag with repeat delivery, authorized `pay()` fee transfers, and owner-only `withdraw()`. A live testnet loop is documented below.
+Local tests use a simulated Omni system and callback proxy. They cover exact subscription matching, access control, quote-time caps, equal and lower quotes, an over-cap flag with repeat delivery, authorized `pay()` fee transfers, and owner-only `withdraw()`. The current deployment and a live testnet loop are documented below.
 
-## Live testnet evidence (1 December 2026)
+## Current testnet deployment (2 December 2026)
+
+This pair was deployed from the current source, including owner-only `withdraw(uint256)`. Both contracts are owned by the project wallet. The inbox is bound to the Sentinel, and the Sentinel subscribes to the inbox's `RenewalQuoted` event.
+
+| Component | Network | Address | Deployment transaction |
+| --- | --- | --- | --- |
+| RenewalInbox | Ethereum Sepolia | [`0xdd82661bAC9e131158335ceF1dAE7d8DfDF9bfAd`](https://sepolia.etherscan.io/address/0xdd82661bAC9e131158335ceF1dAE7d8DfDF9bfAd) | [Transaction](https://sepolia.etherscan.io/tx/0x81dd631fcad7cf418eaf263515d9aef76a3f35cc4f41ca69ab8f0035947d9887) |
+| RenewalSentinel | Reactive Lasna | [`0xac9cb37F57B4735B11b5Be7A84FeC74366e98e19`](https://lasna.reactscan.net/address/0xac9cb37F57B4735B11b5Be7A84FeC74366e98e19) | [Transaction](https://lasna.reactscan.net/tx/0x0bac8c08a74971b33e923ec88547a7b32f78dbba20fb8a85f6b685030317790e) |
+
+The [binding transaction](https://sepolia.etherscan.io/tx/0x339156920fac3733b548bdd55b59dee7f063709120f053b3e3baf93116ac32ec) succeeded. With a 1,200-cent cap, [quote 1 for 1,100 cents](https://sepolia.etherscan.io/tx/0xce4b6312a4e8aaa015c45da2715a4a1b75d24a0b3a6ad835a4dac27b53fa1691) remained unflagged. [Quote 2 for 1,500 cents](https://sepolia.etherscan.io/tx/0x07a84ebcb933d7197638fbdbfc4df7929f7d5a90e4ee7b2869ab602b9150e779) produced a [successful callback](https://sepolia.etherscan.io/tx/0xb74820ef01b750d51dcf6a075ec0e27b52d7e70fe2731850cf6918a5d676fa0e); the inbox reports `quotes(2).flagged == true` and `alertCount == 1`, and the Sentinel reports `requested(2) == true`.
+
+## Earlier testnet evidence (1 December 2026)
 
 [Watch the 88-second demo](https://github.com/iksanpolo/renewal-sentinel-reactive-omni/blob/main/renewal-sentinel-demo.mp4). It is an edited Remotion recap with explorer screenshots and verified transaction links, not a continuous live recording. Quote input is manual.
 
