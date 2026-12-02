@@ -21,6 +21,8 @@ This pair was deployed from the current source, including owner-only `withdraw(u
 
 The [binding transaction](https://sepolia.etherscan.io/tx/0x339156920fac3733b548bdd55b59dee7f063709120f053b3e3baf93116ac32ec) succeeded. With a 1,200-cent cap, [quote 1 for 1,100 cents](https://sepolia.etherscan.io/tx/0xce4b6312a4e8aaa015c45da2715a4a1b75d24a0b3a6ad835a4dac27b53fa1691) remained unflagged. [Quote 2 for 1,500 cents](https://sepolia.etherscan.io/tx/0x07a84ebcb933d7197638fbdbfc4df7929f7d5a90e4ee7b2869ab602b9150e779) produced a [successful callback](https://sepolia.etherscan.io/tx/0xb74820ef01b750d51dcf6a075ec0e27b52d7e70fe2731850cf6918a5d676fa0e); the inbox reports `quotes(2).flagged == true` and `alertCount == 1`, and the Sentinel reports `requested(2) == true`.
 
+Read-only `eth_call` checks on both new contracts confirm that `withdraw(0)` succeeds from the owner and reverts for an unrelated caller. No funds were withdrawn during this check.
+
 ## Earlier testnet evidence (1 December 2026)
 
 [Watch the 88-second demo](https://github.com/iksanpolo/renewal-sentinel-reactive-omni/blob/main/renewal-sentinel-demo.mp4). It is an edited Remotion recap with explorer screenshots and verified transaction links, not a continuous live recording. Quote input is manual.
